@@ -1,0 +1,71 @@
+# =====================================
+# NEXORA AI - BACKEND DEPENDENCIES
+# =====================================
+
+
+# =====================================
+# FASTAPI CORE
+# =====================================
+
+annotated-doc==0.0.7
+annotated-types==0.8.0
+anyio==4.16.0
+click==8.5.1
+fastapi==0.165.0
+h11==0.16.0
+idna==3.20
+opentelemetry-api==1.45.3
+pydantic==2.14.4
+pydantic_core==2.50.5
+python-dotenv==1.2.4
+starlette==1.10.0
+typing-inspection==0.4.5
+typing_extensions==4.16.0
+uvicorn==0.55.0
+
+
+# =====================================
+# GOOGLE GEMINI AI
+# =====================================
+
+google-genai
+
+
+# =====================================
+# GMAIL INTEGRATION
+# =====================================
+
+google-api-python-client
+google-auth-httplib2
+google-auth-oauthlib
+
+
+# =====================================
+# NEXORA AI AUTHENTICATION
+# =====================================
+
+# Secure Password Hashing
+pwdlib[argon2]
+
+# JWT Authentication
+PyJWT[crypto]
+
+# Email Validation
+email-validator
+
+# Google Sign-In
+google-auth
+
+
+# =====================================
+# DOCUMENTATION GENERATOR
+# =====================================
+
+# ZIP Project Upload
+python-multipart
+
+# Microsoft Word Export
+python-docx
+
+# PDF Export
+reportlab

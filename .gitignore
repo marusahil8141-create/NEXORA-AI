@@ -1,0 +1,79 @@
+# =====================================
+# ENVIRONMENT & SECRETS
+# =====================================
+
+.env
+.env.*
+!.env.example
+!.env.production.example
+
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json
+service-account.json
+
+# =====================================
+# PYTHON BACKEND
+# =====================================
+
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# =====================================
+# DATABASE FILES
+# =====================================
+
+*.db
+*.sqlite
+*.sqlite3
+*.db-wal
+*.db-shm
+
+# =====================================
+# UPLOADS & USER DATA
+# =====================================
+
+backend/uploads/
+backend/storage/
+backend/media/
+
+# =====================================
+# NEXT.JS FRONTEND
+# =====================================
+
+node_modules/
+.next/
+out/
+.vercel/
+
+# =====================================
+# BUILD & CACHE
+# =====================================
+
+dist/
+build/
+coverage/
+.turbo/
+
+# =====================================
+# EDITOR & OS
+# =====================================
+
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# =====================================
+# LOGS
+# =====================================
+
+*.log
+logs/
