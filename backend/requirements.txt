@@ -69,3 +69,16 @@ python-docx
 
 # PDF Export
 reportlab
+
+# =====================================
+# SUPABASE DATABASE
+# =====================================
+
+supabase==2.34.1
+
+# =====================================
+# POSTGRESQL DATABASE DRIVER
+# =====================================
+
+psycopg[binary]>=3.2,<4
+pypdf>=5.0.0

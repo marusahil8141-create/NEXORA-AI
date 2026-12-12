@@ -109,3 +109,17 @@ FRONTEND_ORIGINS = [
 ADB_PATH = os.getenv("ADB_PATH", "")
 
 print(f"NEXORA Environment: {ENVIRONMENT}")
+
+# =====================================
+# SUPABASE CONFIGURATION
+# =====================================
+
+SUPABASE_URL = os.getenv("SUPABASE_URL", "")
+
+SUPABASE_PUBLISHABLE_KEY = os.getenv(
+    "SUPABASE_PUBLISHABLE_KEY", ""
+)
+
+SUPABASE_SECRET_KEY = os.getenv(
+    "SUPABASE_SECRET_KEY", ""
+)

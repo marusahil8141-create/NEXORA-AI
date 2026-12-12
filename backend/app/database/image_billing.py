@@ -1,9 +1,10 @@
 import os
 import re
-import sqlite3
 import secrets
 from pathlib import Path
 from contextlib import contextmanager
+
+from app.database.db import get_db_connection
 
 
 # =====================================
@@ -40,17 +41,8 @@ def is_admin_email(email):
 # =====================================
 
 def get_connection():
-    conn = sqlite3.connect(
-        DB_PATH,
-        timeout=30,
-        isolation_level=None
-    )
-
-    conn.row_factory = sqlite3.Row
-    conn.execute("PRAGMA foreign_keys = ON")
-    conn.execute("PRAGMA busy_timeout = 30000")
-
-    return conn
+    # Billing and the rest of the application must share the same database.
+    return get_db_connection()
 
 
 @contextmanager
@@ -75,6 +67,17 @@ def database_transaction():
 # =====================================
 
 def init_image_billing_db():
+    if os.getenv("DATABASE_URL", "").strip():
+        conn = get_connection()
+        try:
+            for table in ("image_billing_accounts", "image_payment_requests", "image_generation_reservations"):
+                row = conn.execute("SELECT to_regclass(?) AS table_name", (f"public.{table}",)).fetchone()
+                if not row or not row["table_name"]:
+                    raise RuntimeError(f"Required PostgreSQL table is missing: {table}")
+            return
+        finally:
+            conn.close()
+
     conn = get_connection()
 
     try:

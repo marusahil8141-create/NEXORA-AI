@@ -1,7 +1,11 @@
+import os
 import sqlite3
 import json
 import re
 from pathlib import Path
+from dotenv import load_dotenv
+
+load_dotenv()
 
 
 # =====================================
@@ -18,17 +22,16 @@ DB_TIMEOUT = 30
 
 def get_db_connection():
 
+    database_url = os.getenv("DATABASE_URL", "").strip()
+    if database_url:
+        from app.database.postgres_adapter import connect
+        return connect(database_url)
+
     DB_PATH.parent.mkdir(parents=True, exist_ok=True)
-
-    conn = sqlite3.connect(
-        DB_PATH,
-        timeout=DB_TIMEOUT
-    )
-
+    conn = sqlite3.connect(DB_PATH, timeout=DB_TIMEOUT)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
     conn.execute("PRAGMA busy_timeout = 30000")
-
     return conn
 
 
@@ -37,6 +40,19 @@ def get_db_connection():
 # =====================================
 
 def init_db():
+
+    if os.getenv("DATABASE_URL", "").strip():
+        conn = get_db_connection()
+        try:
+            conn.execute("SELECT 1").fetchone()
+            required = ("users", "conversations", "messages", "memories", "library_files", "image_billing_accounts", "image_payment_requests", "image_generation_reservations")
+            for table in required:
+                row = conn.execute("SELECT to_regclass(%s) AS table_name", (f"public.{table}",)).fetchone()
+                if not row or not row["table_name"]:
+                    raise RuntimeError(f"Required PostgreSQL table is missing: {table}")
+            return
+        finally:
+            conn.close()
 
     conn = get_db_connection()
 
@@ -1216,12 +1232,14 @@ def save_knowledge_chunks(
                 continue
 
             conn.execute("""
-                INSERT OR REPLACE INTO knowledge_chunks (
+                INSERT INTO knowledge_chunks (
                     document_id,
                     chunk_index,
                     content
                 )
                 VALUES (?, ?, ?)
+                ON CONFLICT(document_id, chunk_index)
+                DO UPDATE SET content = excluded.content
             """, (
                 document_id,
                 index,
