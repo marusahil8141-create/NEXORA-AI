@@ -45,7 +45,9 @@ router = APIRouter(
 # GEMINI CONFIG
 # =====================================
 
-GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
+GEMINI_API_KEY = (
+    os.getenv("GEMINI_API_KEY") or ""
+).strip()
 
 gemini_client = (
     genai.Client(api_key=GEMINI_API_KEY)
@@ -58,12 +60,21 @@ gemini_client = (
 # CLOUDFLARE CONFIG
 # =====================================
 
-CLOUDFLARE_ACCOUNT_ID = os.getenv("CLOUDFLARE_ACCOUNT_ID")
-CLOUDFLARE_API_TOKEN = os.getenv("CLOUDFLARE_API_TOKEN")
+CLOUDFLARE_ACCOUNT_ID = (
+    os.getenv("CLOUDFLARE_ACCOUNT_ID") or ""
+).strip()
 
-CLOUDFLARE_MODEL = "@cf/black-forest-labs/flux-1-schnell"
+CLOUDFLARE_API_TOKEN = (
+    os.getenv("CLOUDFLARE_API_TOKEN") or ""
+).strip()
 
-CLOUDFLARE_REFERENCE_MODEL = "@cf/black-forest-labs/flux-2-klein-9b"
+CLOUDFLARE_MODEL = (
+    "@cf/black-forest-labs/flux-1-schnell"
+)
+
+CLOUDFLARE_REFERENCE_MODEL = (
+    "@cf/black-forest-labs/flux-2-klein-9b"
+)
 
 
 # =====================================
@@ -90,20 +101,25 @@ REFERENCE_MAX_DIMENSION = 511
 async def read_uploaded_image(file: UploadFile) -> bytes:
 
     if file.content_type not in ALLOWED_IMAGE_TYPES:
+
         raise HTTPException(
             status_code=400,
             detail="Only JPG, PNG and WEBP images are allowed.",
         )
 
-    image_bytes = await file.read(MAX_IMAGE_SIZE + 1)
+    image_bytes = await file.read(
+        MAX_IMAGE_SIZE + 1
+    )
 
     if not image_bytes:
+
         raise HTTPException(
             status_code=400,
             detail="Uploaded image is empty.",
         )
 
     if len(image_bytes) > MAX_IMAGE_SIZE:
+
         raise HTTPException(
             status_code=413,
             detail="Each image must be smaller than 10 MB.",
@@ -112,18 +128,27 @@ async def read_uploaded_image(file: UploadFile) -> bytes:
     return image_bytes
 
 
-def prepare_reference_image(image_bytes: bytes) -> bytes:
+def prepare_reference_image(
+    image_bytes: bytes,
+) -> bytes:
 
     try:
-        with Image.open(BytesIO(image_bytes)) as source:
 
-            image = ImageOps.exif_transpose(source)
+        with Image.open(
+            BytesIO(image_bytes)
+        ) as source:
+
+            image = ImageOps.exif_transpose(
+                source
+            )
+
             image.load()
 
             if image.mode != "RGB":
 
                 if image.mode in ("RGBA", "LA") or (
-                    image.mode == "P" and "transparency" in image.info
+                    image.mode == "P"
+                    and "transparency" in image.info
                 ):
 
                     rgba = image.convert("RGBA")
@@ -142,6 +167,7 @@ def prepare_reference_image(image_bytes: bytes) -> bytes:
                     image = background
 
                 else:
+
                     image = image.convert("RGB")
 
             image.thumbnail(
@@ -174,7 +200,9 @@ def prepare_reference_image(image_bytes: bytes) -> bytes:
         )
 
 
-def extract_cloudflare_image(data: dict) -> str | None:
+def extract_cloudflare_image(
+    data: dict,
+) -> str | None:
 
     result = data.get("result")
 
@@ -199,8 +227,12 @@ def extract_cloudflare_image(data: dict) -> str | None:
 @router.post("/analyze")
 async def analyze_image(
     file: UploadFile = File(...),
-    question: str = Form("Describe this image in detail."),
-    current_user: dict = Depends(get_current_user),
+    question: str = Form(
+        "Describe this image in detail."
+    ),
+    current_user: dict = Depends(
+        get_current_user
+    ),
 ):
 
     user_id = current_user["id"]
@@ -230,7 +262,9 @@ async def analyze_image(
                 detail="Question must be less than 2000 characters.",
             )
 
-        image_bytes = await read_uploaded_image(file)
+        image_bytes = await read_uploaded_image(
+            file
+        )
 
         image_base64 = base64.b64encode(
             image_bytes
@@ -294,6 +328,7 @@ Instructions:
         }
 
     except HTTPException:
+
         raise
 
     except Exception:
@@ -322,8 +357,12 @@ Instructions:
 @router.post("/generate")
 async def generate_image(
     prompt: str = Form(...),
-    reference_images: list[UploadFile] = File(default=[]),
-    current_user: dict = Depends(get_current_user),
+    reference_images: list[UploadFile] = File(
+        default=[]
+    ),
+    current_user: dict = Depends(
+        get_current_user
+    ),
 ):
 
     user_id = current_user["id"]
@@ -336,14 +375,18 @@ async def generate_image(
         # CONFIGURATION VALIDATION
         # ---------------------------------
 
-        if (
-            not CLOUDFLARE_ACCOUNT_ID
-            or not CLOUDFLARE_API_TOKEN
-        ):
+        if not CLOUDFLARE_ACCOUNT_ID:
 
             raise HTTPException(
                 status_code=500,
-                detail="Cloudflare credentials are missing in .env.",
+                detail="Cloudflare Account ID is missing.",
+            )
+
+        if not CLOUDFLARE_API_TOKEN:
+
+            raise HTTPException(
+                status_code=500,
+                detail="Cloudflare API Token is missing.",
             )
 
         # ---------------------------------
@@ -377,13 +420,20 @@ async def generate_image(
                 detail="You can upload a maximum of 4 reference images.",
             )
 
+        # ---------------------------------
+        # CLOUDFLARE API
+        # ---------------------------------
+
         api_url = (
             "https://api.cloudflare.com/client/v4/accounts/"
             f"{CLOUDFLARE_ACCOUNT_ID}/ai/run/"
         )
 
+        # Token is stripped again before use.
+        api_token = CLOUDFLARE_API_TOKEN.strip()
+
         headers = {
-            "Authorization": f"Bearer {CLOUDFLARE_API_TOKEN}",
+            "Authorization": f"Bearer {api_token}",
         }
 
         # ---------------------------------
@@ -394,7 +444,9 @@ async def generate_image(
 
         if reference_images:
 
-            for index, uploaded_file in enumerate(reference_images):
+            for index, uploaded_file in enumerate(
+                reference_images
+            ):
 
                 original_bytes = await read_uploaded_image(
                     uploaded_file
@@ -421,9 +473,13 @@ async def generate_image(
 
         try:
 
-            reservation = reserve_image_credit(user_id)
+            reservation = reserve_image_credit(
+                user_id
+            )
 
-            reservation_id = reservation["reservation_id"]
+            reservation_id = reservation[
+                "reservation_id"
+            ]
 
         except ValueError as exc:
 
@@ -453,7 +509,7 @@ async def generate_image(
             )
 
         # ---------------------------------
-        # TEXT-TO-IMAGE GENERATION
+        # TEXT TO IMAGE GENERATION
         # ---------------------------------
 
         else:
@@ -474,7 +530,7 @@ async def generate_image(
             )
 
         # ---------------------------------
-        # CLOUDFLARE RESPONSE VALIDATION
+        # CLOUDFLARE RESPONSE
         # ---------------------------------
 
         try:
@@ -502,7 +558,9 @@ async def generate_image(
                 ),
             )
 
-        image_base64 = extract_cloudflare_image(data)
+        image_base64 = extract_cloudflare_image(
+            data
+        )
 
         if not image_base64:
 
@@ -526,10 +584,11 @@ async def generate_image(
             user_id,
         )
 
-        # Mark reservation as completed.
-        # Finally block will not release a completed credit.
-
         reservation_id = None
+
+        # ---------------------------------
+        # SUCCESS
+        # ---------------------------------
 
         logger.info(
             "Image generated successfully for user %s. References: %s",
@@ -556,6 +615,11 @@ async def generate_image(
         raise
 
     except requests.exceptions.Timeout:
+
+        logger.exception(
+            "Cloudflare image generation timed out for user %s",
+            user_id,
+        )
 
         raise HTTPException(
             status_code=504,
