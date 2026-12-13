@@ -24,7 +24,7 @@ export default function MemoryDashboard() {
     try {
       setError("");
 
-      const response = await fetch(`${API_URL}/memories/`);
+      const response = await apiFetch(`${API_URL}/memories/`);
 
       if (!response.ok) {
         throw new Error("Failed to load memories");
@@ -50,7 +50,7 @@ export default function MemoryDashboard() {
       setSaving(true);
       setError("");
 
-      const response = await fetch(`${API_URL}/memories/`, {
+      const response = await apiFetch(`${API_URL}/memories/`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -84,7 +84,7 @@ export default function MemoryDashboard() {
       setSaving(true);
       setError("");
 
-      const response = await fetch(`${API_URL}/memories/${id}`, {
+      const response = await apiFetch(`${API_URL}/memories/${id}`, {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
@@ -122,7 +122,7 @@ export default function MemoryDashboard() {
     try {
       setError("");
 
-      const response = await fetch(`${API_URL}/memories/${id}`, {
+      const response = await apiFetch(`${API_URL}/memories/${id}`, {
         method: "DELETE",
       });
 

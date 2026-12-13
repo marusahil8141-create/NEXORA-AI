@@ -4,6 +4,7 @@ import { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import {
   apiFetch,
+  API_BASE,
   getAccessToken,
   getCurrentUser,
   clearAuth,
@@ -12,7 +13,7 @@ import {
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
-const API = "http://127.0.0.1:8000";
+const API = API_BASE;
 
 type SearchSource = {
   title: string;
@@ -2358,7 +2359,7 @@ export default function Home() {
           <button type="button" onClick={logout} title="Log out" className={`flex w-full items-center justify-center gap-2 rounded-xl border border-red-500/25 py-3 text-sm font-medium text-red-400 transition hover:bg-red-500/10 ${sidebarCollapsed ? "px-0" : "px-4"}`}>
             <span>↪</span>{!sidebarCollapsed && <span>Log out</span>}
           </button>
-          {!sidebarCollapsed && <p className="mt-3 text-xs text-[var(--muted)]">NEXORA AI v2.5.0</p>}
+          {!sidebarCollapsed && <p className="mt-3 text-xs text-[var(--muted)]">NEXORA AI v2.9.0</p>}
         </div>
       </aside>
 
