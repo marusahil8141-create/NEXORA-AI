@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { API_BASE, apiFetch } from "@/lib/auth";
 
-const API_URL = "http://127.0.0.1:8000";
+const API_URL = API_BASE;
 
 interface Memory {
   id: number;
